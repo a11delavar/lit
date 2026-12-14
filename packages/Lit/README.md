@@ -63,7 +63,7 @@ npm install @a11d/lit
 | `bind` | const |  |
 | `bindingIntegrations` | const |  |
 | `bindingIntegration` | const |  |
-| `property` | const |  |
+| `property` | const | Declares a reactive property as Lit's `property` does, with options to observe it, to bind to it, and to keep it in the object of another property. |
 | `state` | const |  |
 | `ElementRefLifecycle` | interface | The lifecycle of the element or elements a reference holds. |
 | `BindSource` | type | The source a binding can be established on. |

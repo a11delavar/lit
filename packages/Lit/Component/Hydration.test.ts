@@ -11,6 +11,8 @@ describe('Hydration', () => {
 		readonly sizeUpdates = new Array<string>()
 
 		@property({ updated(this: TestHydrationComponent, size: string) { this.sizeUpdates.push(size) } }) size = 'small'
+		@property({ type: Object }) parameters?: { readonly level?: number }
+		@property({ in: 'parameters', type: Number, reflect: true }) level?: number
 
 		readonly controller = new class extends Controller {
 			override hostUpdated() {
@@ -41,8 +43,8 @@ describe('Hydration', () => {
 	}
 
 	/** Parsed where it cannot upgrade and given the server's shadow root, so that it upgrades with it attached, as a server-rendered component does. */
-	const renderOnServer = () => {
-		const element = Document.parseHTMLUnsafe('<test-hydration-component><span></span></test-hydration-component>').querySelector('test-hydration-component')!
+	const renderOnServer = (attributes = '') => {
+		const element = Document.parseHTMLUnsafe(`<test-hydration-component ${attributes}><span></span></test-hydration-component>`).querySelector('test-hydration-component')!
 		element.attachShadow({ mode: 'open' }).innerHTML = `<!--lit-part ${digestForTemplateResult(template)}--><slot></slot><!--/lit-part-->`
 		container.append(element)
 		return element as TestHydrationComponent
@@ -94,6 +96,23 @@ describe('Hydration', () => {
 
 			// The fixture's own slot assignment signals as well, trusted, unlike a server-rendered page's
 			expect(slotchange.mock.calls.filter(([event]) => !(event as Event).isTrusted).length).toBe(1)
+		})
+
+		it('should take the attribute of a property kept in the object of another into that object', async () => {
+			const element = renderOnServer('level="3"')
+			await settle(element)
+
+			expect(element.parameters).toEqual({ level: 3 })
+			expect(element.getAttribute('level')).toBe('3')
+		})
+
+		it('should reflect a property kept in the object of another once hydrated', async () => {
+			const element = renderOnServer('level="3"')
+			await settle(element)
+			element.parameters = { level: 4 }
+			await settle(element)
+
+			expect(element.getAttribute('level')).toBe('4')
 		})
 	})
 })
