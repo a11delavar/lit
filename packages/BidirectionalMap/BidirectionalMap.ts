@@ -59,12 +59,19 @@ export class BidirectionalMap<K, V> implements Map<K, V> {
 	}
 
 	set(key: K, value: V): this {
-		this.deleteValue(this.get(key)!)
-		this.map.set(key, value)
-		this.reverseMap.set(value, key)
-		if (this.map.size !== this.reverseMap.size) {
+		if (this.hasValue(value)) {
+			const owner = this.getKey(value)
+			// Map treats NaN as equal to itself and signed zeros as the same key.
+			if (owner === key || Object.is(owner, key)) {
+				return this
+			}
 			throw new Error('BidirectionalMap: value is not unique')
 		}
+		if (this.has(key)) {
+			this.reverseMap.delete(this.get(key)!)
+		}
+		this.map.set(key, value)
+		this.reverseMap.set(value, key)
 		return this
 	}
 

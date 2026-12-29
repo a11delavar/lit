@@ -73,10 +73,37 @@ describe('BidirectionalMap', () => {
 			expect(map.getKey('value2')).toEqual('key1')
 		})
 
-		it('should throw error when value is not unique', () => {
-			const map = new BidirectionalMap<string, string>()
-			map.set('key1', 'value1')
-			expect(() => map.set('key2', 'value1')).toThrow()
+		it('should reject a duplicate value without inserting the new key', () => {
+			const map = new BidirectionalMap([[0, 'x']])
+			expect(() => map.set(1, 'x')).toThrow('BidirectionalMap: value is not unique')
+			expect(map.size).toBe(1)
+			expect(map.has(1)).toBe(false)
+			expect(map.get(0)).toBe('x')
+			expect(map.getKey('x')).toBe(0)
+		})
+
+		it('should preserve both entries when an update is rejected', () => {
+			const map = new BidirectionalMap([[0, 'x'], [1, 'y']])
+			expect(() => map.set(0, 'y')).toThrow()
+			expect([...map]).toEqual([[0, 'x'], [1, 'y']])
+			expect(map.getKey('x')).toBe(0)
+			expect(map.getKey('y')).toBe(1)
+		})
+
+		it('should allow setting the same pair again for NaN and signed zero keys', () => {
+			const map = new BidirectionalMap([[NaN, 'x'], [0, 'y']])
+			expect(map.set(NaN, 'x')).toBe(map)
+			expect([...map.keys()]).toEqual([NaN, 0])
+			expect(map.set(-0, 'y')).toBe(map)
+			expect([...map.keys()]).toEqual([NaN, 0])
+		})
+
+		it('should keep an undefined value when inserting another entry', () => {
+			const map = new BidirectionalMap<number, string | undefined>()
+			map.set(0, undefined).set(1, 'y')
+			expect(map.getKey(undefined)).toBe(0)
+			expect(() => map.set(1, undefined)).toThrow()
+			expect(map.get(1)).toBe('y')
 		})
 	})
 
