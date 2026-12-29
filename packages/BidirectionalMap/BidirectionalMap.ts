@@ -10,8 +10,8 @@ export class BidirectionalMap<K, V> implements Map<K, V> {
 		}
 	}
 
-	forEach(...parameters: Parameters<Map<K, V>['forEach']>) {
-		return this.map.forEach(...parameters)
+	forEach(...[callback, thisArg]: Parameters<Map<K, V>['forEach']>) {
+		this.map.forEach((value, key) => callback.call(thisArg, value, key, this))
 	}
 
 	get size() {
@@ -51,11 +51,11 @@ export class BidirectionalMap<K, V> implements Map<K, V> {
 	}
 
 	delete(key: K): boolean {
-		return this.reverseMap.delete(this.get(key)!) && this.map.delete(key)
+		return this.has(key) && this.reverseMap.delete(this.get(key)!) && this.map.delete(key)
 	}
 
 	deleteValue(value: V): boolean {
-		return this.map.delete(this.getKey(value)!) && this.reverseMap.delete(value)
+		return this.hasValue(value) && this.map.delete(this.getKey(value)!) && this.reverseMap.delete(value)
 	}
 
 	set(key: K, value: V): this {

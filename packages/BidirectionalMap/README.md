@@ -22,7 +22,7 @@ npm install @a11d/bidirectional-map
 
 ## API
 
-Implements the standard `Map<K, V>` interface with additional methods:
+Implements the standard `Map<K, V>` interface with additional methods. Values are unique: `set` throws when another key already holds the value, and leaves the map unchanged.
 
 <details>
 <summary><code>getKey(value: V): K | undefined</code> — Get key by value (reverse lookup)</summary>

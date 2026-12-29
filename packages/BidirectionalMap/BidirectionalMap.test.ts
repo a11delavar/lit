@@ -54,6 +54,14 @@ describe('BidirectionalMap', () => {
 			sampleMap.forEach((value, key) => entries.push([key, value]))
 			expect(entries).toEqual([['key1', 'value1'], ['key2', 'value2']])
 		})
+
+		it('should pass the map itself and the given this', () => {
+			const self = {}
+			sampleMap.forEach(function (this: unknown, _value, _key, map) {
+				expect(this).toBe(self)
+				expect(map).toBe(sampleMap)
+			}, self)
+		})
 	})
 
 	describe('set', () => {
@@ -71,6 +79,12 @@ describe('BidirectionalMap', () => {
 			expect(map.get('key1')).toEqual('value2')
 			expect(map.getKey('value1')).toBeUndefined()
 			expect(map.getKey('value2')).toEqual('key1')
+		})
+
+		it('should keep the position of an updated key', () => {
+			const map = new BidirectionalMap([['key1', 'value1'], ['key2', 'value2']])
+			map.set('key1', 'value3')
+			expect([...map.keys()]).toEqual(['key1', 'key2'])
 		})
 
 		it('should reject a duplicate value without inserting the new key', () => {
@@ -120,6 +134,12 @@ describe('BidirectionalMap', () => {
 			const map = new BidirectionalMap<string, string>()
 			expect(map.delete('key1')).toBe(false)
 		})
+
+		it('should keep an undefined value when key does not exist', () => {
+			const map = new BidirectionalMap<number, string | undefined>([[0, undefined]])
+			expect(map.delete(1)).toBe(false)
+			expect(map.getKey(undefined)).toBe(0)
+		})
 	})
 
 	describe('deleteValue', () => {
@@ -134,6 +154,12 @@ describe('BidirectionalMap', () => {
 		it('should return false when value does not exist', () => {
 			const map = new BidirectionalMap<string, string>()
 			expect(map.deleteValue('value1')).toBe(false)
+		})
+
+		it('should keep an undefined key when value does not exist', () => {
+			const map = new BidirectionalMap<string | undefined, string>([[undefined, 'value1']])
+			expect(map.deleteValue('value2')).toBe(false)
+			expect(map.get(undefined)).toBe('value1')
 		})
 	})
 
